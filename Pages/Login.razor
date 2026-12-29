@@ -1,0 +1,46 @@
+@page "/login"
+@using EventEase.Services
+@using EventEase.Models
+@inject UserStateService UserState
+@inject NavigationManager Navigation
+
+<h3>Login</h3>
+
+<EditForm Model="@loginUser" OnValidSubmit="LoginMethod">
+    <DataAnnotationsValidator />
+
+    <div class="mb-3">
+        <label for="username">Email address</label>
+        <InputText id="username" type="email" class="form-control" @bind-Value="loginUser.Username" />
+        <ValidationMessage For="@(() => loginUser.Username)" />
+    </div>
+
+    <div class="mb-3">
+        <label for="forename">Forename</label>
+        <InputText id="forename" class="form-control" @bind-Value="loginUser.Forename" />
+    </div>
+
+    <div class="mb-3">
+        <label for="surname">Surname</label>
+        <InputText id="surname" class="form-control" @bind-Value="loginUser.Surname" />
+    </div>
+
+    <div class="mb-3">
+        <label for="address">Address</label>
+        <InputText id="address" class="form-control" @bind-Value="loginUser.Address" />
+    </div>
+
+    <button class="btn btn-primary" type="submit">
+        Login
+    </button>
+</EditForm>
+
+@code {
+    private User loginUser = new();
+
+    private void LoginMethod()
+    {
+        UserState.Login(loginUser);
+        Navigation.NavigateTo("/events");
+    }
+}

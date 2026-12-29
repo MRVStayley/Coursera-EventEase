@@ -1,0 +1,44 @@
+@page "/profile"
+@using EventEase.Models
+@using EventEase.Services
+@inject UserStateService UserState
+@inject EventRegistrationService EventRegistration
+
+<h3>User Profile</h3>
+
+@if (UserState.IsLoggedIn)
+{
+    <p>
+        Logged in as:
+        <strong>@UserState.CurrentUser?.Username</strong>
+    </p>
+
+    <h4>Registered Events</h4>
+    @if (RegisteredEvents.Count == 0)
+    {
+        <p>You have not registered for any events.</p>
+    }
+    else
+    {
+        <ul class="list-group">
+            @foreach (var evt in RegisteredEvents)
+            {
+                <li @key="evt.Id" class="list-group-item">
+                    <strong>@evt.Name</strong><br />
+                    @evt.Date.ToString("d") - @evt.Location
+                </li>
+            }
+        </ul>
+    }
+}
+else
+{
+    <p>No user logged in.</p>
+}
+
+@code {
+    private IReadOnlyList<Event> RegisteredEvents =>
+        UserState.CurrentUser is { } user
+            ? EventRegistration.GetRegisteredEvents(user.Username)
+            : Array.Empty<Event>();
+}
